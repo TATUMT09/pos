@@ -1,0 +1,94 @@
+
+> pos-app@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.8.43:3000
+- Environments: .env
+✓ Ready in 880ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+⚠ Next.js can't recognize the exported `config` field in "/src/middleware", it may be re-exported from another file. The default config will be used instead.
+Unhandled Rejection: Error: Both middleware file "./src\middleware.ts" and proxy file "./src\proxy.ts" are detected. Please use "./src\proxy.ts" only. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+    at ignore-listed frames
+
+✓ Compiled in 0ms
+[browser] Uncaught Error: ./src/middleware.ts:1:31
+Next.js can't recognize the exported `config` field in route. It mustn't be reexported.
+> 1 | export { proxy as middleware, config } from "@/proxy";
+    |                               ^^^^^^
+  2 |
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config
+
+
+    at <unknown> (Error: ./src/middleware.ts:1:31)
+    at <unknown> (https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config)
+    at <unknown> (Error: (./src/middleware.ts:1:31)
+    at <unknown> (https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config)
+ GET /login 200 in 624ms (next.js: 148ms, proxy.ts: 243ms, application-code: 233ms)
+ POST /api/auth/login 200 in 386ms (next.js: 138ms, proxy.ts: 9ms, application-code: 239ms)
+ GET /admin 200 in 73ms (next.js: 35ms, proxy.ts: 11ms, application-code: 27ms)
+ GET /api/statistics?period=day 200 in 163ms (next.js: 42ms, proxy.ts: 9ms, application-code: 111ms)
+ GET /api/statistics?period=day 200 in 25ms (next.js: 4ms, proxy.ts: 6ms, application-code: 15ms)
+ GET /admin/tables 200 in 64ms (next.js: 34ms, proxy.ts: 7ms, application-code: 23ms)
+ GET /api/tables 200 in 60ms (next.js: 39ms, proxy.ts: 10ms, application-code: 11ms)
+ GET /api/tables 200 in 30ms (next.js: 9ms, proxy.ts: 6ms, application-code: 14ms)
+ GET /admin/menu 200 in 66ms (next.js: 34ms, proxy.ts: 7ms, application-code: 26ms)
+ GET /api/products?active=false 200 in 116ms (next.js: 45ms, proxy.ts: 14ms, application-code: 57ms)
+ GET /api/categories 200 in 119ms (next.js: 87ms, proxy.ts: 14ms, application-code: 17ms)
+ GET /api/categories 200 in 33ms (next.js: 12ms, proxy.ts: 9ms, application-code: 12ms)
+ GET /api/products?active=false 200 in 37ms (next.js: 21ms, proxy.ts: 8ms, application-code: 8ms)
+✓ Compiled in 91ms
+ GET /admin/menu 200 in 534ms (next.js: 246ms, proxy.ts: 222ms, application-code: 65ms)
+ GET /admin/menu 200 in 403ms (next.js: 8ms, proxy.ts: 17ms, application-code: 377ms)
+ GET /api/categories 200 in 308ms (next.js: 220ms, proxy.ts: 25ms, application-code: 64ms)
+ GET /api/products?active=false 200 in 347ms (next.js: 145ms, proxy.ts: 23ms, application-code: 179ms)
+ GET /api/categories 200 in 19ms (next.js: 5ms, proxy.ts: 4ms, application-code: 10ms)
+ GET /admin/menu 200 in 81ms (next.js: 6ms, proxy.ts: 8ms, application-code: 67ms)
+ GET /api/products?active=false 200 in 35ms (next.js: 7ms, proxy.ts: 14ms, application-code: 14ms)
+ GET /api/categories 200 in 33ms (next.js: 11ms, proxy.ts: 12ms, application-code: 10ms)
+ GET /api/categories 200 in 23ms (next.js: 4ms, proxy.ts: 8ms, application-code: 11ms)
+ GET /admin/menu 200 in 81ms (next.js: 5ms, proxy.ts: 6ms, application-code: 69ms)
+ GET /api/categories 200 in 81ms (next.js: 14ms, proxy.ts: 17ms, application-code: 50ms)
+ GET /api/products?active=false 200 in 180ms (next.js: 9ms, proxy.ts: 17ms, application-code: 155ms)
+ GET /api/categories 200 in 31ms (next.js: 6ms, proxy.ts: 14ms, application-code: 11ms)
+ POST /api/auth/login 200 in 164ms (next.js: 48ms, proxy.ts: 5ms, application-code: 111ms)
+ GET /api/categories 200 in 16ms (next.js: 3ms, proxy.ts: 4ms, application-code: 8ms)
+ POST /api/auth/login 200 in 174ms (next.js: 12ms, proxy.ts: 27ms, application-code: 135ms)
+ GET /api/products?active=false 200 in 27ms (next.js: 4ms, proxy.ts: 4ms, application-code: 19ms)
+ POST /api/products 201 in 31ms (next.js: 3ms, proxy.ts: 5ms, application-code: 23ms)
+ GET /login 200 in 183ms (next.js: 46ms, proxy.ts: 12ms, application-code: 125ms)
+ POST /api/auth/login 200 in 128ms (next.js: 5ms, proxy.ts: 6ms, application-code: 118ms)
+ GET /admin 200 in 62ms (next.js: 27ms, proxy.ts: 5ms, application-code: 30ms)
+ GET /api/statistics?period=day 200 in 276ms (next.js: 59ms, proxy.ts: 6ms, application-code: 211ms)
+ GET /api/statistics?period=day 200 in 27ms (next.js: 5ms, proxy.ts: 5ms, application-code: 17ms)
+ GET /admin/users 200 in 114ms (next.js: 84ms, proxy.ts: 6ms, application-code: 25ms)
+ GET /api/users 200 in 75ms (next.js: 61ms, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/users 200 in 14ms (next.js: 3ms, proxy.ts: 5ms, application-code: 6ms)
+ GET /admin/tables 200 in 55ms (next.js: 26ms, proxy.ts: 4ms, application-code: 26ms)
+ GET /api/tables 200 in 64ms (next.js: 47ms, proxy.ts: 5ms, application-code: 13ms)
+ GET /api/tables 200 in 14ms (next.js: 2ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /admin/menu 200 in 26ms (next.js: 4ms, proxy.ts: 4ms, application-code: 18ms)
+ GET /api/products?active=false 200 in 31ms (next.js: 7ms, proxy.ts: 12ms, application-code: 12ms)
+ GET /api/categories 200 in 30ms (next.js: 13ms, proxy.ts: 9ms, application-code: 7ms)
+ GET /api/products?active=false 200 in 20ms (next.js: 3ms, proxy.ts: 8ms, application-code: 10ms)
+ GET /api/categories 200 in 17ms (next.js: 6ms, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/categories 200 in 14ms (next.js: 4ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /admin 200 in 69ms (next.js: 8ms, proxy.ts: 14ms, application-code: 48ms)
+ GET /api/statistics?period=day 200 in 226ms (next.js: 4ms, proxy.ts: 5ms, application-code: 217ms)
+ GET /api/statistics?period=day 200 in 39ms (next.js: 11ms, proxy.ts: 5ms, application-code: 22ms)
+ GET /admin/users 200 in 59ms (next.js: 8ms, proxy.ts: 12ms, application-code: 40ms)
+ GET /api/users 200 in 21ms (next.js: 5ms, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/users 200 in 18ms (next.js: 4ms, proxy.ts: 7ms, application-code: 7ms)
+ GET /admin/tables 200 in 59ms (next.js: 8ms, proxy.ts: 8ms, application-code: 43ms)
+ GET /api/tables 200 in 17ms (next.js: 4ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/tables 200 in 14ms (next.js: 3ms, proxy.ts: 6ms, application-code: 5ms)
+ GET /admin/statistics 200 in 162ms (next.js: 106ms, proxy.ts: 10ms, application-code: 46ms)
+ GET /api/statistics?period=day 200 in 32ms (next.js: 3ms, proxy.ts: 6ms, application-code: 22ms)
+ GET /api/statistics?period=day 200 in 22ms (next.js: 2ms, proxy.ts: 5ms, application-code: 15ms)
+ GET /admin/orders 200 in 151ms (next.js: 79ms, proxy.ts: 8ms, application-code: 64ms)
+ GET /api/orders?date=2026-06-20 200 in 117ms (next.js: 80ms, proxy.ts: 22ms, application-code: 15ms)
+ GET /api/orders?date=2026-06-20 200 in 17ms (next.js: 4ms, proxy.ts: 5ms, application-code: 9ms)

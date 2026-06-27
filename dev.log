@@ -1,0 +1,208 @@
+
+> pos-app@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.8.43:3000
+- Environments: .env
+✓ Ready in 760ms
+
+ GET /admin 200 in 697ms (next.js: 150ms, proxy.ts: 230ms, application-code: 317ms)
+[browser] Uncaught Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>
+      <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>
+        <LoadingBoundary name="admin/" loading={null}>
+          <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+            <RedirectBoundary>
+              <RedirectErrorBoundary router={{...}}>
+                <InnerLayoutRouter url="/admin" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} segmentPath={[...]} ...>
+                  <SegmentViewNode type="page" pagePath="admin/page...">
+                    <SegmentTrieNode>
+                    <ClientPageRoot Component={function AdminDashboard} serverProvidedParams={{...}}>
+                      <AdminDashboard params={Promise} searchParams={Promise}>
+                        <div className="space-y-6 ...">
+                          <div className="flex flex-...">
+                            <div>
+                              <h1>
+                              <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
++                               2026 M06 18, Thu
+-                               payshanba, 18-iyun, 2026
+                            ...
+                          ...
+                  ...
+                ...
+      ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at p (<anonymous>)
+    at AdminDashboard (src/app/admin/page.tsx:51:11)
+  49 |             {greeting}, {user?.name?.split(" ")[0]} 👋
+  50 |           </h1>
+> 51 |           <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
+     |           ^
+  52 |             {now.toLocaleDateString("uz-UZ", { weekday: "long", year: "numeric", month: "l...
+  53 |           </p>
+  54 |         </div>
+ GET /api/statistics?period=day 200 in 492ms (next.js: 151ms, proxy.ts: 8ms, application-code: 333ms)
+ GET /api/statistics?period=day 200 in 45ms (next.js: 9ms, proxy.ts: 8ms, application-code: 28ms)
+ GET /api/statistics?period=week 200 in 27ms (next.js: 4ms, proxy.ts: 6ms, application-code: 17ms)
+ GET /api/statistics?period=day 200 in 36ms (next.js: 3ms, proxy.ts: 6ms, application-code: 27ms)
+ POST /api/auth/logout 200 in 64ms (next.js: 50ms, proxy.ts: 7ms, application-code: 7ms)
+ GET /login 200 in 83ms (next.js: 34ms, proxy.ts: 7ms, application-code: 42ms)
+ POST /api/auth/login 401 in 247ms (next.js: 99ms, proxy.ts: 5ms, application-code: 142ms)
+ GET /dev 200 in 137ms (next.js: 54ms, proxy.ts: 5ms, application-code: 78ms)
+ GET /api/dev/tenants 200 in 116ms (next.js: 88ms, proxy.ts: 8ms, application-code: 20ms)
+ GET /dev 200 in 92ms (next.js: 11ms, proxy.ts: 5ms, application-code: 76ms)
+ GET /api/dev/tenants 200 in 18ms (next.js: 4ms, proxy.ts: 7ms, application-code: 7ms)
+ GET /login 200 in 99ms (next.js: 8ms, proxy.ts: 8ms, application-code: 83ms)
+ POST /api/auth/login 200 in 137ms (next.js: 3ms, proxy.ts: 7ms, application-code: 127ms)
+ GET /admin 200 in 48ms (next.js: 7ms, proxy.ts: 9ms, application-code: 32ms)
+ GET /api/statistics?period=day 200 in 33ms (next.js: 5ms, proxy.ts: 10ms, application-code: 18ms)
+ GET /api/statistics?period=day 200 in 22ms (next.js: 3ms, proxy.ts: 5ms, application-code: 13ms)
+ GET /admin/users 200 in 153ms (next.js: 82ms, proxy.ts: 13ms, application-code: 58ms)
+ GET /api/users 200 in 79ms (next.js: 59ms, proxy.ts: 8ms, application-code: 11ms)
+ GET /api/users 200 in 22ms (next.js: 9ms, proxy.ts: 5ms, application-code: 8ms)
+ DELETE /api/users/4 200 in 1386ms (next.js: 1351ms, proxy.ts: 5ms, application-code: 30ms)
+ GET /api/users 200 in 29ms (next.js: 13ms, proxy.ts: 11ms, application-code: 6ms)
+ DELETE /api/users/4 200 in 41ms (next.js: 24ms, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/users 200 in 14ms (next.js: 2ms, proxy.ts: 6ms, application-code: 6ms)
+ DELETE /api/users/4 200 in 44ms (next.js: 21ms, proxy.ts: 5ms, application-code: 18ms)
+ GET /api/users 200 in 13ms (next.js: 3ms, proxy.ts: 3ms, application-code: 7ms)
+ DELETE /api/users/4 200 in 54ms (next.js: 20ms, proxy.ts: 8ms, application-code: 26ms)
+ GET /api/users 200 in 18ms (next.js: 4ms, proxy.ts: 6ms, application-code: 8ms)
+ DELETE /api/users/4 200 in 31ms (next.js: 15ms, proxy.ts: 6ms, application-code: 10ms)
+ GET /api/users 200 in 18ms (next.js: 5ms, proxy.ts: 8ms, application-code: 6ms)
+ GET /admin/users 200 in 90ms (next.js: 4ms, proxy.ts: 7ms, application-code: 79ms)
+ GET /api/users 200 in 71ms (next.js: 32ms, proxy.ts: 28ms, application-code: 11ms)
+ DELETE /api/users/4 200 in 31ms (next.js: 16ms, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/users 200 in 15ms (next.js: 3ms, proxy.ts: 6ms, application-code: 6ms)
+ DELETE /api/users/4 200 in 34ms (next.js: 14ms, proxy.ts: 8ms, application-code: 13ms)
+ GET /api/users 200 in 15ms (next.js: 5ms, proxy.ts: 5ms, application-code: 6ms)
+ POST /api/auth/login 200 in 248ms (next.js: 3ms, proxy.ts: 4ms, application-code: 242ms)
+ GET /api/users 200 in 19ms (next.js: 6ms, proxy.ts: 4ms, application-code: 9ms)
+ DELETE /api/users/2 200 in 25ms (next.js: 12ms, proxy.ts: 4ms, application-code: 9ms)
+✓ Compiled in 327ms
+ GET /admin/users 200 in 937ms (next.js: 316ms, proxy.ts: 227ms, application-code: 394ms)
+ GET /dev 200 in 941ms (next.js: 501ms, proxy.ts: 223ms, application-code: 217ms)
+ GET /api/users 200 in 699ms (next.js: 114ms, proxy.ts: 557ms, application-code: 28ms)
+ POST /api/auth/login 200 in 283ms (next.js: 80ms, proxy.ts: 9ms, application-code: 194ms)
+ PUT /api/users/4 200 in 156ms (next.js: 88ms, proxy.ts: 7ms, application-code: 61ms)
+ POST /api/users 201 in 128ms (next.js: 4ms, proxy.ts: 7ms, application-code: 117ms)
+ GET /api/users 200 in 18ms (next.js: 3ms, proxy.ts: 6ms, application-code: 8ms)
+ POST /api/auth/logout 200 in 52ms (next.js: 42ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /login 200 in 73ms (next.js: 31ms, proxy.ts: 7ms, application-code: 36ms)
+ POST /api/auth/login 200 in 101ms (next.js: 5ms, proxy.ts: 7ms, application-code: 89ms)
+ GET /waiter 200 in 85ms (next.js: 50ms, proxy.ts: 6ms, application-code: 29ms)
+ GET /api/tables 200 in 160ms (next.js: 117ms, proxy.ts: 17ms, application-code: 27ms)
+ GET /api/tables 200 in 32ms (next.js: 3ms, proxy.ts: 13ms, application-code: 17ms)
+ GET /waiter/order/takeaway 200 in 1040ms (next.js: 977ms, proxy.ts: 5ms, application-code: 58ms)
+ GET /api/products 200 in 389ms (next.js: 126ms, proxy.ts: 27ms, application-code: 235ms)
+ GET /api/orders?orderType=TAKEAWAY&status=NEW,PREPARING,READY,DELIVERED 200 in 376ms (next.js: 245ms, proxy.ts: 23ms, application-code: 108ms)
+ GET /api/categories 200 in 390ms (next.js: 339ms, proxy.ts: 26ms, application-code: 25ms)
+ GET /api/products 200 in 63ms (next.js: 12ms, proxy.ts: 26ms, application-code: 24ms)
+ GET /api/orders?orderType=TAKEAWAY&status=NEW,PREPARING,READY,DELIVERED 200 in 62ms (next.js: 17ms, proxy.ts: 26ms, application-code: 19ms)
+ GET /api/categories 200 in 61ms (next.js: 23ms, proxy.ts: 25ms, application-code: 13ms)
+ GET /waiter/orders 200 in 104ms (next.js: 59ms, proxy.ts: 6ms, application-code: 39ms)
+ GET /api/orders?date=2026-06-18 200 in 153ms (next.js: 10ms, proxy.ts: 12ms, application-code: 131ms)
+ GET /api/orders?date=2026-06-18 200 in 28ms (next.js: 5ms, proxy.ts: 11ms, application-code: 11ms)
+ GET /waiter 200 in 41ms (next.js: 7ms, proxy.ts: 6ms, application-code: 29ms)
+ GET /api/tables 200 in 36ms (next.js: 8ms, proxy.ts: 16ms, application-code: 12ms)
+ GET /api/tables 200 in 20ms (next.js: 5ms, proxy.ts: 5ms, application-code: 10ms)
+ GET /waiter/orders 200 in 43ms (next.js: 4ms, proxy.ts: 5ms, application-code: 34ms)
+ GET /api/orders?date=2026-06-18 200 in 25ms (next.js: 3ms, proxy.ts: 11ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 24ms (next.js: 4ms, proxy.ts: 12ms, application-code: 8ms)
+ GET /waiter/orders 200 in 40ms (next.js: 5ms, proxy.ts: 11ms, application-code: 24ms)
+ GET /api/orders?date=2026-06-18 200 in 19ms (next.js: 5ms, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 14ms (next.js: 4ms, proxy.ts: 3ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 19ms (next.js: 4ms, proxy.ts: 6ms, application-code: 9ms)
+ GET /api/orders?date=2026-06-18 200 in 19ms (next.js: 4ms, proxy.ts: 6ms, application-code: 9ms)
+ GET /api/orders?date=2026-06-18 200 in 15ms (next.js: 3ms, proxy.ts: 7ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 3ms, proxy.ts: 3ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 2ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 3ms, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/orders?date=2026-06-18 200 in 15ms (next.js: 4ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 3ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 3ms, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/orders?date=2026-06-18 200 in 12ms (next.js: 2ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 2ms, proxy.ts: 6ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 3ms, proxy.ts: 3ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 12ms (next.js: 2ms, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 3ms, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 2ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 11ms (next.js: 3ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 2ms, proxy.ts: 5ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 12ms (next.js: 3ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 46ms (next.js: 11ms, proxy.ts: 24ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 13ms (next.js: 4ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 17ms (next.js: 4ms, proxy.ts: 7ms, application-code: 6ms)
+✓ Compiled in 386ms
+ GET /dev 200 in 549ms (next.js: 194ms, proxy.ts: 201ms, application-code: 155ms)
+ GET /waiter/orders 200 in 544ms (next.js: 273ms, proxy.ts: 214ms, application-code: 57ms)
+ GET /api/orders?date=2026-06-18 200 in 100ms (next.js: 80ms, proxy.ts: 5ms, application-code: 16ms)
+ GET /api/orders?date=2026-06-18 200 in 30ms (next.js: 6ms, proxy.ts: 8ms, application-code: 16ms)
+ GET /api/orders?date=2026-06-18 200 in 12ms (next.js: 3ms, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 12ms (next.js: 2ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 22ms (next.js: 6ms, proxy.ts: 8ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 25ms (next.js: 5ms, proxy.ts: 9ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 19ms (next.js: 4ms, proxy.ts: 8ms, application-code: 7ms)
+ GET /api/orders?date=2026-06-18 200 in 26ms (next.js: 5ms, proxy.ts: 10ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 30ms (next.js: 7ms, proxy.ts: 9ms, application-code: 14ms)
+ GET /api/orders?date=2026-06-18 200 in 17ms (next.js: 4ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 29ms (next.js: 5ms, proxy.ts: 11ms, application-code: 13ms)
+ GET /api/orders?date=2026-06-18 200 in 23ms (next.js: 4ms, proxy.ts: 9ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 14ms (next.js: 3ms, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 20ms (next.js: 6ms, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 164ms (next.js: 3ms, proxy.ts: 9ms, application-code: 151ms)
+ GET /api/orders?date=2026-06-18 200 in 18ms (next.js: 2ms, proxy.ts: 10ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 21ms (next.js: 5ms, proxy.ts: 9ms, application-code: 7ms)
+ GET /api/orders?date=2026-06-18 200 in 24ms (next.js: 7ms, proxy.ts: 7ms, application-code: 10ms)
+ GET /api/orders?date=2026-06-18 200 in 17ms (next.js: 3ms, proxy.ts: 8ms, application-code: 6ms)
+ GET /api/orders?date=2026-06-18 200 in 27ms (next.js: 13ms, proxy.ts: 9ms, application-code: 5ms)
+ GET /api/orders?date=2026-06-18 200 in 23ms (next.js: 5ms, proxy.ts: 9ms, application-code: 10ms)
+ GET /api/orders?date=2026-06-18 200 in 16ms (next.js: 4ms, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 17ms (next.js: 3ms, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/orders?date=2026-06-18 200 in 24ms (next.js: 5ms, proxy.ts: 8ms, application-code: 11ms)
+ GET /api/orders?date=2026-06-18 200 in 23ms (next.js: 4ms, proxy.ts: 13ms, application-code: 7ms)
+ GET /api/orders?date=2026-06-18 200 in 18ms (next.js: 2ms, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/orders?date=2026-06-18 200 in 31ms (next.js: 8ms, proxy.ts: 9ms, application-code: 14ms)
+ GET /api/orders?date=2026-06-18 200 in 22ms (next.js: 5ms, proxy.ts: 7ms, application-code: 9ms)
+ GET /api/orders?date=2026-06-18 200 in 27ms (next.js: 6ms, proxy.ts: 9ms, application-code: 13ms)
+ GET /api/orders?date=2026-06-18 200 in 17ms (next.js: 4ms, proxy.ts: 7ms, application-code: 5ms)
+ GET /waiter/orders 200 in 15ms (next.js: 3ms, proxy.ts: 6ms, application-code: 6ms)
+ GET /waiter/orders 200 in 25ms (next.js: 3ms, proxy.ts: 4ms, application-code: 19ms)
+ POST /api/auth/logout 200 in 71ms (next.js: 56ms, proxy.ts: 9ms, application-code: 6ms)
+ GET /login 200 in 73ms (next.js: 34ms, proxy.ts: 5ms, application-code: 35ms)
+ POST /api/auth/login 200 in 246ms (next.js: 79ms, proxy.ts: 6ms, application-code: 161ms)
+ GET /admin 200 in 67ms (next.js: 29ms, proxy.ts: 5ms, application-code: 33ms)
+ GET /api/statistics?period=day 200 in 173ms (next.js: 64ms, proxy.ts: 10ms, application-code: 99ms)
+ GET /api/statistics?period=day 200 in 26ms (next.js: 5ms, proxy.ts: 5ms, application-code: 15ms)
+ GET /admin/tables 200 in 125ms (next.js: 74ms, proxy.ts: 10ms, application-code: 41ms)
+ GET /api/tables 200 in 62ms (next.js: 46ms, proxy.ts: 6ms, application-code: 10ms)
+ GET /api/tables 200 in 15ms (next.js: 3ms, proxy.ts: 5ms, application-code: 7ms)
+ GET /admin/menu 200 in 104ms (next.js: 64ms, proxy.ts: 9ms, application-code: 31ms)
+ GET /api/products?active=false 200 in 218ms (next.js: 55ms, proxy.ts: 15ms, application-code: 148ms)
+ GET /api/categories 200 in 217ms (next.js: 183ms, proxy.ts: 17ms, application-code: 17ms)
+ GET /api/products?active=false 200 in 46ms (next.js: 8ms, proxy.ts: 12ms, application-code: 27ms)
+ GET /api/categories 200 in 47ms (next.js: 16ms, proxy.ts: 12ms, application-code: 20ms)
+ GET /admin/statistics 200 in 120ms (next.js: 62ms, proxy.ts: 7ms, application-code: 50ms)
+ GET /api/statistics?period=day 200 in 61ms (next.js: 5ms, proxy.ts: 7ms, application-code: 49ms)
+ GET /api/statistics?period=day 200 in 25ms (next.js: 4ms, proxy.ts: 6ms, application-code: 15ms)
+ GET /admin/users 200 in 264ms (next.js: 190ms, proxy.ts: 6ms, application-code: 68ms)
+ GET /api/users 200 in 77ms (next.js: 60ms, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/users 200 in 16ms (next.js: 3ms, proxy.ts: 5ms, application-code: 7ms)
+ PUT /api/users/3 200 in 128ms (next.js: 103ms, proxy.ts: 7ms, application-code: 19ms)
+ GET /api/users 200 in 16ms (next.js: 3ms, proxy.ts: 6ms, application-code: 7ms)
+[?25h

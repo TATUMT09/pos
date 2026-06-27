@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  WAITER
+  CASHIER
+  COOK
+}
+
+enum TableStatus {
+  FREE
+  BUSY
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  DELIVERED
+  PAID
+}
+
+enum PaymentType {
+  CASH
+  CARD
+  CLICK
+  PAYME
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+}
+
+// =====================
+// TENANT (Restoran)
+// =====================
+model Tenant {
+  id         Int        @id @default(autoincrement())
+  name       String
+  slug       String     @unique   // "lavashxona", "xoddogxona"
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  users      User[]
+  tables     Table[]
+  categories Category[]
+  products   Product[]
+  orders     Order[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  phone     String?
+  login     String
+  password  String
+  role      Role
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@unique([tenantId, login])   // bir tenant ichida login unique
+}
+
+model Table {
+  id       Int         @id @default(autoincrement())
+  tenantId Int
+  tenant   Tenant      @relation(fields: [tenantId], references: [id])
+  number   Int
+  status   TableStatus @default(FREE)
+  orders   Order[]
+
+  @@unique([tenantId, number])  // bir tenant ichida stol raqami unique
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  tenantId Int
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  name     String
+  products Product[]
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  tenantId    Int
+  tenant      Tenant      @relation(fields: [tenantId], references: [id])
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  name        String
+  price       Float
+  image       String?
+  description String?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  tenantId    Int
+  tenant      Tenant      @relation(fields: [tenantId], references: [id])
+  orderType   OrderType   @default(DINE_IN)
+  tableId     Int?
+  table       Table?      @relation(fields: [tableId], references: [id])
+  waiterId    Int
+  waiter      User        @relation(fields: [waiterId], references: [id])
+  status      OrderStatus @default(NEW)
+  totalAmount Float       @default(0)
+  note        String?
+  createdAt   DateTime    @default(now())
+  items       OrderItem[]
+  payment     Payment?
+}
+
+model OrderItem {
+  id         Int     @id @default(autoincrement())
+  orderId    Int
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product @relation(fields: [productId], references: [id])
+  quantity   Int
+  price      Float
+  totalPrice Float
+}
+
+model Payment {
+  id          Int         @id @default(autoincrement())
+  orderId     Int         @unique
+  order       Order       @relation(fields: [orderId], references: [id])
+  amount      Float
+  paymentType PaymentType
+  createdAt   DateTime    @default(now())
+}
