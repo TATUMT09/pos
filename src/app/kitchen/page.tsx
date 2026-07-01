@@ -33,6 +33,35 @@ function tableLabel(order: Order) {
   return order.table?.number ? `${order.table.number}-stol` : "—";
 }
 
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// ── Oshpaz faqat taomlarni ko'radi — ichimliklar oshxonaga tegishli emas ──
+// Backend order.items ichida product.category kelmaydi, shuning uchun
+// alohida yuklangan productId -> categoryName xaritasidan foydalanamiz.
+function isDrinkItem(item: OrderItem, categoryMap: Map<number, string>) {
+  const productId = item.product?.id;
+  const catName = (productId !== undefined ? categoryMap.get(productId) : "")?.toLowerCase() || "";
+  return catName.includes("ichimlik");
+}
+
+function getFoodItems(order: Order, categoryMap: Map<number, string>) {
+  return order.items.filter((i) => !isDrinkItem(i, categoryMap));
+}
+
+// Taomlarni kategoriya bo'yicha guruhlash (masalan "1-Taom", "2-taom", "Salatlar")
+function groupByCategory(items: OrderItem[], categoryMap: Map<number, string>) {
+  const groups = new Map<string, OrderItem[]>();
+  items.forEach((item) => {
+    const cat = (item.product?.id !== undefined ? categoryMap.get(item.product.id) : null) || "Boshqa";
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat)!.push(item);
+  });
+  return Array.from(groups.entries());
+}
+
 interface ReadyModal {
   order: Order;
   prepared: Set<number>; // OrderItem id lar
@@ -54,8 +83,49 @@ export default function KitchenPage() {
   const { user, logout } = useAuthStore();
   const router = useRouter();
 
+  // ── Mahsulot -> kategoriya nomi xaritasi (backend /products dan yuklanadi) ──
+  const [productCategoryMap, setProductCategoryMap] = useState<Map<number, string>>(new Map());
+
+  // ── Bugun tayyorlagan taomlar statistikasi (taom nomi -> dona soni) ──
+  const [dailyStats, setDailyStats] = useState<Record<string, number>>({});
+  const [statsOpen, setStatsOpen] = useState(false);
+  const statsStorageKey = `cookDailyStats:${user?.id || "guest"}:${todayKey()}`;
+
+  // Sahifa ochilganda bugungi statistikani localStorage'dan yuklash
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const raw = localStorage.getItem(statsStorageKey);
+      setDailyStats(raw ? JSON.parse(raw) : {});
+    } catch {
+      setDailyStats({});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  function addToDailyStats(items: OrderItem[]) {
+    setDailyStats((prev) => {
+      const next = { ...prev };
+      items.forEach((item) => {
+        const name = item.product?.name || "Noma'lum";
+        next[name] = (next[name] || 0) + item.quantity;
+      });
+      try { localStorage.setItem(statsStorageKey, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  }
+
+  const statsEntries = Object.entries(dailyStats).sort((a, b) => b[1] - a[1]);
+  const totalDishesToday = statsEntries.reduce((s, [, qty]) => s + qty, 0);
+
+  // Faqat taomi bor buyurtmalar oshxonaga chiqadi (faqat ichimlik bo'lsa oshpazga tegishli emas)
+  const kitchenOrders = orders
+    .map((order) => ({ order, foodItems: getFoodItems(order, productCategoryMap) }))
+    .filter((o) => o.foodItems.length > 0);
+
   useEffect(() => {
     loadOrders();
+    loadProductCategories();
     const interval = setInterval(loadOrders, 5000);
     return () => clearInterval(interval);
   }, []);
@@ -75,6 +145,18 @@ export default function KitchenPage() {
     } catch { /* silent */ }
   }
 
+  // Mahsulotlar ro'yxatini yuklab, productId -> categoryName xaritasini tuzish
+  async function loadProductCategories() {
+    try {
+      const products = await api.get<{ id: number; name: string; category?: { id: number; name: string } }[]>("/products");
+      const map = new Map<number, string>();
+      products.forEach((p) => {
+        if (p.category?.name) map.set(p.id, p.category.name);
+      });
+      setProductCategoryMap(map);
+    } catch { /* silent */ }
+  }
+
   // "Tayyorlanmoqda" tugmasi uchun — to'g'ridan-to'g'ri o'zgartir
   async function startPreparing(order: Order) {
     try {
@@ -86,9 +168,9 @@ export default function KitchenPage() {
     }
   }
 
-  // "Tayyor" bosganda — avval belgilash modali
+  // "Tayyor" bosganda — avval belgilash modali (faqat taomlar, ichimliklar avtomatik hisoblanadi)
   function openReadyModal(order: Order) {
-    const allIds = new Set(order.items.map((i) => i.id));
+    const allIds = new Set(getFoodItems(order, productCategoryMap).map((i) => i.id));
     setReadyModal({ order, prepared: allIds });
   }
 
@@ -103,12 +185,14 @@ export default function KitchenPage() {
   async function confirmReady() {
     if (!readyModal) return;
     const { order, prepared } = readyModal;
-    const preparedItems = order.items.filter((i) => prepared.has(i.id));
-    const skippedItems = order.items.filter((i) => !prepared.has(i.id));
+    const foodItems = getFoodItems(order, productCategoryMap);
+    const preparedItems = foodItems.filter((i) => prepared.has(i.id));
+    const skippedItems = foodItems.filter((i) => !prepared.has(i.id));
     const skipItemIds = skippedItems.map((i) => i.id);
     try {
       // Pishirilmaganlarni bazadan o'chir va summani kamaytir
       await api.patch(`/orders/${order.id}`, { status: "READY", skipItemIds });
+      addToDailyStats(preparedItems);
       setReadyModal(null);
       setReceipt({ order, cookName: user?.name || "Oshpaz", readyAt: new Date(), preparedItems, skippedItems });
       loadOrders();
@@ -122,29 +206,39 @@ export default function KitchenPage() {
   return (
     <div className="min-h-screen bg-gray-900 text-white">
       {/* Header */}
-      <div className="bg-gray-800 px-6 py-4 flex items-center justify-between shadow-lg">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">👨‍🍳</span>
+      <div className="bg-gray-800 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-lg gap-2 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="text-2xl sm:text-3xl">👨‍🍳</span>
           <div>
-            <h1 className="text-xl font-bold">Oshxona Paneli</h1>
-            <p className="text-gray-400 text-sm">{user?.name}</p>
+            <h1 className="text-base sm:text-xl font-bold">Oshxona Paneli</h1>
+            <p className="text-gray-400 text-xs sm:text-sm">{user?.name}</p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
+          {/* Bugungi statistikam */}
+          <button
+            onClick={() => setStatsOpen(true)}
+            className="flex items-center gap-2 bg-emerald-600/20 border border-emerald-600/40 hover:bg-emerald-600/30 px-3 py-1.5 rounded-full transition"
+          >
+            <span className="text-sm">📊</span>
+            <span className="text-sm font-semibold text-emerald-400">
+              Bugun: {totalDishesToday} dona
+            </span>
+          </button>
           <div className="flex items-center gap-2 bg-gray-700 px-3 py-1.5 rounded-full">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-sm">Jonli · {orders.length} buyurtma</span>
+            <span className="text-xs sm:text-sm">Jonli · {kitchenOrders.length} buyurtma</span>
           </div>
           <button onClick={handleLogout}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition">
+            className="px-3 sm:px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium rounded-lg transition">
             🚪 Chiqish
           </button>
         </div>
       </div>
 
       {/* Buyurtmalar */}
-      <div className="p-6">
-        {orders.length === 0 ? (
+      <div className="p-3 sm:p-6">
+        {kitchenOrders.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-96 text-gray-500">
             <p className="text-6xl mb-4">✅</p>
             <p className="text-2xl font-bold">Barcha buyurtmalar bajarildi!</p>
@@ -152,9 +246,10 @@ export default function KitchenPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {orders.map((order) => {
+            {kitchenOrders.map(({ order, foodItems }) => {
               const elapsed = Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 1000 / 60);
               const isUrgent = elapsed > 15;
+              const groupedItems = groupByCategory(foodItems, productCategoryMap);
 
               return (
                 <div key={order.id}
@@ -192,16 +287,23 @@ export default function KitchenPage() {
                         <p className="text-yellow-200 text-xs font-medium">{order.note}</p>
                       </div>
                     )}
-                    <ul className="space-y-2">
-                      {order.items.map((item) => (
-                        <li key={item.id} className="bg-gray-700/50 rounded-lg px-3 py-2 flex items-center justify-between">
-                          <span className="text-gray-100 font-medium text-sm">{item.product?.name}</span>
-                          <span className="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                            × {item.quantity}
-                          </span>
-                        </li>
+                    <div className="space-y-3">
+                      {groupedItems.map(([catName, items]) => (
+                        <div key={catName}>
+                          <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1.5">{catName}</p>
+                          <ul className="space-y-2">
+                            {items.map((item) => (
+                              <li key={item.id} className="bg-gray-700/50 rounded-lg px-3 py-2 flex items-center justify-between">
+                                <span className="text-gray-100 font-medium text-sm">{item.product?.name}</span>
+                                <span className="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                                  × {item.quantity}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                     <div className="flex justify-between items-center mt-3 pt-2 border-t border-gray-700">
                       <span className="text-gray-400 text-xs">Jami:</span>
                       <span className="text-green-400 font-bold text-sm">
@@ -229,10 +331,50 @@ export default function KitchenPage() {
         )}
       </div>
 
+      {/* ── Bugungi statistika modali ── */}
+      {statsOpen && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm max-h-[85vh] flex flex-col border border-gray-700">
+            <div className="px-6 py-4 border-b border-gray-700 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-white">📊 Bugungi natijam</h2>
+                <p className="text-gray-400 text-sm mt-0.5">Jami {totalDishesToday} dona taom tayyorlandi</p>
+              </div>
+              <button onClick={() => setStatsOpen(false)} className="text-gray-400 hover:text-white text-xl leading-none px-1">✕</button>
+            </div>
+
+            <div className="flex-1 overflow-auto p-4 space-y-2">
+              {statsEntries.length === 0 ? (
+                <div className="text-center py-10 text-gray-500">
+                  <p className="text-4xl mb-2">🍽️</p>
+                  <p className="text-sm">Bugun hali taom tayyorlanmagan</p>
+                </div>
+              ) : (
+                statsEntries.map(([name, qty]) => (
+                  <div key={name} className="flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3">
+                    <span className="text-gray-100 font-medium text-sm">{name}</span>
+                    <span className="bg-emerald-500/20 text-emerald-400 text-sm font-bold px-2.5 py-1 rounded-lg">
+                      {qty} ta
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="p-4 border-t border-gray-700">
+              <button onClick={() => setStatsOpen(false)}
+                className="w-full py-2.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-xl text-sm font-semibold transition">
+                Yopish
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Taomlarni belgilash modali ── */}
       {readyModal && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-2xl shadow-2xl w-96 max-h-[90vh] flex flex-col border border-gray-700">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm max-h-[90vh] flex flex-col border border-gray-700">
             {/* Header */}
             <div className="px-6 py-4 border-b border-gray-700">
               <h2 className="text-lg font-bold text-white">Tayyor bo'lgan taomlarni belgilang</h2>
@@ -241,43 +383,50 @@ export default function KitchenPage() {
               </p>
             </div>
 
-            {/* Taomlar ro'yxati */}
-            <div className="flex-1 overflow-auto p-4 space-y-2">
-              {readyModal.order.items.map((item) => {
-                const isChecked = readyModal.prepared.has(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => toggleItem(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition text-left ${
-                      isChecked
-                        ? "bg-green-900/40 border-green-500"
-                        : "bg-gray-700/30 border-gray-600 opacity-60"
-                    }`}
-                  >
-                    {/* Checkbox */}
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                      isChecked ? "bg-green-500 border-green-500" : "border-gray-500"
-                    }`}>
-                      {isChecked && <span className="text-white text-xs font-bold">✓</span>}
-                    </div>
-                    <div className="flex-1">
-                      <p className={`font-semibold text-sm ${isChecked ? "text-white" : "text-gray-400"}`}>
-                        {item.product?.name}
-                      </p>
-                      <p className={`text-xs mt-0.5 ${isChecked ? "text-green-400" : "text-gray-500"}`}>
-                        {item.quantity} dona
-                        {isChecked ? " · ✅ Tayyor" : " · ❌ Pishirilmadi"}
-                      </p>
-                    </div>
-                    <span className={`text-lg font-bold px-2 py-0.5 rounded-lg ${
-                      isChecked ? "bg-green-500/20 text-green-400" : "bg-gray-600/20 text-gray-500"
-                    }`}>
-                      ×{item.quantity}
-                    </span>
-                  </button>
-                );
-              })}
+            {/* Taomlar ro'yxati — kategoriya bo'yicha guruhlangan */}
+            <div className="flex-1 overflow-auto p-4 space-y-4">
+              {groupByCategory(getFoodItems(readyModal.order, productCategoryMap), productCategoryMap).map(([catName, items]) => (
+                <div key={catName}>
+                  <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2">{catName}</p>
+                  <div className="space-y-2">
+                    {items.map((item) => {
+                      const isChecked = readyModal.prepared.has(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => toggleItem(item.id)}
+                          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition text-left ${
+                            isChecked
+                              ? "bg-green-900/40 border-green-500"
+                              : "bg-gray-700/30 border-gray-600 opacity-60"
+                          }`}
+                        >
+                          {/* Checkbox */}
+                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                            isChecked ? "bg-green-500 border-green-500" : "border-gray-500"
+                          }`}>
+                            {isChecked && <span className="text-white text-xs font-bold">✓</span>}
+                          </div>
+                          <div className="flex-1">
+                            <p className={`font-semibold text-sm ${isChecked ? "text-white" : "text-gray-400"}`}>
+                              {item.product?.name}
+                            </p>
+                            <p className={`text-xs mt-0.5 ${isChecked ? "text-green-400" : "text-gray-500"}`}>
+                              {item.quantity} dona
+                              {isChecked ? " · ✅ Tayyor" : " · ❌ Pishirilmadi"}
+                            </p>
+                          </div>
+                          <span className={`text-lg font-bold px-2 py-0.5 rounded-lg ${
+                            isChecked ? "bg-green-500/20 text-green-400" : "bg-gray-600/20 text-gray-500"
+                          }`}>
+                            ×{item.quantity}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Qisqacha hisobot */}
@@ -287,7 +436,7 @@ export default function KitchenPage() {
                   ✅ Tayyor: {readyModal.prepared.size} taom
                 </span>
                 <span className="text-red-400 font-semibold">
-                  ❌ Yo'q: {readyModal.order.items.length - readyModal.prepared.size} taom
+                  ❌ Yo'q: {getFoodItems(readyModal.order, productCategoryMap).length - readyModal.prepared.size} taom
                 </span>
               </div>
             </div>
@@ -312,8 +461,8 @@ export default function KitchenPage() {
 
       {/* ── Oshpaz cheki ── */}
       {receipt && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-          <div className="bg-white text-gray-900 rounded-2xl shadow-2xl w-80 max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="bg-white text-gray-900 rounded-2xl shadow-2xl w-full max-w-xs max-h-[90vh] overflow-auto">
             {/* Chek header */}
             <div className="bg-green-500 text-white px-6 pt-5 pb-4 text-center">
               <div className="text-4xl mb-1">👨‍🍳</div>

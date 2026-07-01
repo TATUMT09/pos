@@ -5,7 +5,7 @@ import { useThemeStore } from "@/store/themeStore";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface NavItem {
   href: string;
@@ -31,10 +31,18 @@ export default function DashboardLayout({ children, title, navItems }: Dashboard
   const router = useRouter();
   const pathname = usePathname();
 
+  // Mobil uchun: sidebar ochiq/yopiq holati
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   useEffect(() => {
     if (isDark) document.documentElement.classList.add("dark");
     else document.documentElement.classList.remove("dark");
   }, [isDark]);
+
+  // Sahifa o'zgarganda mobil menyuni avtomatik yopish
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   async function handleLogout() {
     try { await api.post("/auth/logout", {}); } catch {}
@@ -59,33 +67,52 @@ export default function DashboardLayout({ children, title, navItems }: Dashboard
     "📝": <OrdersIcon />,
   };
 
+  const currentLabel = navItems.find((n) => n.exact ? pathname === n.href : pathname.startsWith(n.href))?.label || "Dashboard";
+
   return (
-    <div className={`flex h-screen overflow-hidden ${isDark ? "dark" : ""}`}>
+    <div className={`flex h-[100dvh] overflow-hidden ${isDark ? "dark" : ""}`}>
+      {/* Mobil uchun qora fon (overlay) — menyu ochiq bo'lganda */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
       {/* ─── Sidebar ─────────────────────────────────────────────── */}
-      <aside className="
-        w-64 flex-shrink-0 flex flex-col
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-64 flex-shrink-0 flex flex-col
         bg-white dark:bg-slate-900
         border-r border-slate-100 dark:border-slate-800
         shadow-[2px_0_20px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_20px_rgba(0,0,0,0.3)]
-        transition-colors duration-300
-      ">
+        transition-transform duration-300
+        lg:static lg:translate-x-0
+        ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}
+      `}>
         {/* Logo */}
-        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-200 dark:shadow-indigo-900">
+        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-200 dark:shadow-indigo-900 flex-shrink-0">
               <span className="text-white text-lg">🍽️</span>
             </div>
-            <div>
-              <p className="font-bold text-slate-800 dark:text-white text-sm leading-tight">
+            <div className="min-w-0">
+              <p className="font-bold text-slate-800 dark:text-white text-sm leading-tight truncate">
                 {user?.tenantSlug
                   ? user.tenantSlug.charAt(0).toUpperCase() + user.tenantSlug.slice(1)
                   : "POS"} POS
               </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wide">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wide truncate">
                 {title}
               </p>
             </div>
           </div>
+          {/* Mobilda sidebarni yopish tugmasi */}
+          <button
+            onClick={() => setMobileNavOpen(false)}
+            className="lg:hidden w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         {/* Nav */}
@@ -98,6 +125,7 @@ export default function DashboardLayout({ children, title, navItems }: Dashboard
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMobileNavOpen(false)}
                 className={`
                   flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
                   ${isActive
@@ -161,22 +189,31 @@ export default function DashboardLayout({ children, title, navItems }: Dashboard
       </aside>
 
       {/* ─── Main ─────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+      <main className="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300 min-w-0">
         {/* Top bar */}
-        <header className="flex-shrink-0 h-14 px-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-300">
-          <div className="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500">
-            <span className="font-medium text-slate-600 dark:text-slate-300">{title}</span>
-            <span>/</span>
-            <span>{navItems.find((n) => n.exact ? pathname === n.href : pathname.startsWith(n.href))?.label || "Dashboard"}</span>
+        <header className="flex-shrink-0 h-14 px-3 sm:px-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-300">
+          <div className="flex items-center gap-2 min-w-0">
+            {/* Mobilda burger-menyu tugmasi */}
+            <button
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div className="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500 min-w-0">
+              <span className="font-medium text-slate-600 dark:text-slate-300 truncate hidden sm:inline">{title}</span>
+              <span className="hidden sm:inline">/</span>
+              <span className="truncate">{currentLabel}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-xs text-slate-400 dark:text-slate-500">Jonli rejim</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">Jonli rejim</span>
           </div>
         </header>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 scrollbar-thin">
+        <div className="flex-1 overflow-auto p-3 sm:p-6 scrollbar-thin">
           {children}
         </div>
       </main>
